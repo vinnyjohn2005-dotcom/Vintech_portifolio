@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vintech — Design Portfolio</title>
+  <style>
+    :root {
+      --bg: #0f1412;
+      --surface: #17201c;
+      --surface-2: #212d28;
+      --text: #f5f2eb;
+      --muted: #b9c2bc;
+      --accent: #d4af37;
+      --accent-2: #1f6f50;
+      --border: rgba(245, 242, 235, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #162620, #111714);
+    }
+    .brand h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--accent); }
+    .brand p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.primary, .btn.primary {
+      background: var(--accent);
+      color: #121212;
+      border-color: var(--accent);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .filters button.active {
+      background: var(--accent-2);
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 3 / 4;
+      background: #0b0f0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preset-art {
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.16), transparent 65%), #122920;
+    }
+    .preset-art .tag { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .preset-art .title { font-size: 1.2rem; font-weight: 700; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .meta { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card-body h3 { margin: 0; font-size: 1.05rem; }
+    .card-body p { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .packs {
+      margin-top: 28px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .packs h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--accent); }
+    .pack-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .pack { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--bg); }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      width: min(92vw, 460px);
+      padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .note { margin-top: 18px; font-size: 0.84rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1 id="studioName">Vintech Studio</h1>
+        <p id="studioBio">Flyers, posters, holiday cards &amp; product visuals made on mobile.</p>
+      </div>
+      <div class="actions">
+        <a id="waLink" class="btn primary" href="https://wa.me/254700000000" target="_blank" rel="noopener">Book on WhatsApp</a>
+        <button id="editProfileBtn" type="button">Edit Profile</button>
+        <button id="addItemBtn" type="button">+ Add Design</button>
+        <button id="exportBtn" type="button">Export JSON</button>
+        <button id="importBtn" type="button">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <div class="filters" id="filters"></div>
+    <main class="grid" id="grid"></main>
+
+    <section class="packs">
+      <h2>Design Packs</h2>
+      <div class="pack-list">
+        <div class="pack">
+          <strong>Starter Promo Pack</strong>
+          <p class="note">2 social flyers or story promos with fast mobile turnaround.</p>
+        </div>
+        <div class="pack">
+          <strong>Event &amp; Fest Pack</strong>
+          <p class="note">Main poster + square feed teaser + WhatsApp status crop.</p>
+        </div>
+        <div class="pack">
+          <strong>Holiday Brand Pack</strong>
+          <p class="note">Festive greeting card + styled product showcase graphic.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">
+      Note: Gallery photos uploaded in your browser save to local storage on this device. Export JSON for backups, and replace preset image URLs with hosted links if you want external visitors to see new photos.
+    </p>
+  </div>
+
+  <dialog id="profileDialog">
+    <form method="dialog" id="profileForm">
+      <h3>Edit Studio Profile</h3>
+      <label>Studio Name <input name="name" required /></label>
+      <label>Tagline <input name="bio" required /></label>
+      <label>WhatsApp Number (digits only, with country code) <input name="phone" required /></label>
+      <div class="dialog-actions">
+        <button type="button" data-close="profileDialog">Cancel</button>
+        <button class="primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="itemDialog">
+    <form method="dialog" id="itemForm">
+      <h3 id="itemDialogTitle">Add Design</h3>
+      <input type="hidden" name="id" />
+      <label>Title <input name="title" required /></label>
+      <label>Category
+        <select name="category">
+          <option value="Holiday">Holiday</option>
+          <option value="Flyers">Flyers</option>
+          <option value="Events">Events</option>
+          <option value="Product">Product</option>
+        </select>
+      </label>
+      <label>Notes <textarea name="notes" rows="2"></textarea></label>
+      <label>Upload from Gallery <input type="file" name="imageFile" accept="image/*" /></label>
+      <label>Or Image URL (optional) <input name="imageUrl" placeholder="https://..." /></label>
+      <div class="dialog-actions">
+        <button type="button" data-close="itemDialog">Cancel</button>
+        <button class="primary" type="submit">Save Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "vintech_portfolio_v1";
+    const CATEGORIES = ["All", "Holiday", "Flyers", "Events", "Product"];
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: "Vintech Studio",
+        bio: "Flyers, posters, holiday cards & product visuals made on mobile.",
+        phone: "254700000000"
+      },
+      items: [
+        {
+          id: "vintech-xmas",
+          title: "Merry Christmas — From Vintech",
+          category: "Holiday",
+          notes: "Forest green, crimson, and gold greeting card suitable for everyone.",
+          image: "",
+          presetTag: "Holiday Card",
+          presetSub: "Merry Christmas · From Vintech"
+        },
+        {
+          id: "vintech-product",
+          title: "Vintech Holiday Product Photo",
+          category: "Product",
+          notes: "Matte black and brushed gold accessories styled with warm bokeh lights.",
+          image: "",
+          presetTag: "Studio Visual",
+          presetSub: "Holiday Tech Showcase"
+        },
+        {
+          id: "flame-crumb",
+          title: "Flame & Crumb Combo Flyer",
+          category: "Flyers",
+          notes: "High-contrast food promo layout built for WhatsApp and Instagram.",
+          image: "",
+          presetTag: "Food Promo",
+          presetSub: "Flame & Crumb"
+        },
+        {
+          id: "kitui-sunset",
+          title: "Kitui Sunset Fest Poster",
+          category: "Events",
+          notes: "Bold event hierarchy with clear date, venue, and ticket callout.",
+          image: "",
+          presetTag: "Event Poster",
+          presetSub: "Kitui Sunset Fest"
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeCategory = "All";
+    let pendingUploadDataUrl = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_STATE.items)
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      document.getElementById("studioName").textContent = state.profile.name;
+      document.getElementById("studioBio").textContent = state.profile.bio;
+      const cleanPhone = (state.profile.phone || "").replace(/\D/g, "");
+      const wa = document.getElementById("waLink");
+      wa.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent("Hi " + state.profile.name + ", I saw your portfolio and would like a design quote.")}`;
+
+      const filtersEl = document.getElementById("filters");
+      filtersEl.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        if (cat === activeCategory) btn.classList.add("active");
+        btn.onclick = () => { activeCategory = cat; render(); };
+        filtersEl.appendChild(btn);
+      });
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      const visible = activeCategory === "All"
+        ? state.items
+        : state.items.filter((i) => i.category === activeCategory);
+
+      visible.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        if (item.image) {
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = item.title;
+          thumb.appendChild(img);
+        } else {
+          thumb.innerHTML = `
+            <div class="preset-art">
+              <div class="tag">${escapeHtml(item.presetTag || item.category)}</div>
+              <div class="title">${escapeHtml(item.title)}</div>
+              <div style="color: var(--muted); font-size: 0.85rem;">${escapeHtml(item.presetSub || "")}</div>
+            </div>`;
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        body.innerHTML = `
+          <div class="meta">${escapeHtml(item.category)}</div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.notes || "")}</p>
+          <div class="card-actions">
+            <button type="button" data-edit="${item.id}">Edit</button>
+            <button type="button" data-del="${item.id}">Delete</button>
+          </div>`;
+
+        card.append(thumb, body);
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.onclick = () => openItemDialog(state.items.find((i) => i.id === btn.dataset.edit));
+      });
+      grid.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.onclick = () => {
+          state.items = state.items.filter((i) => i.id !== btn.dataset.del);
+          saveState();
+          render();
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    const profileDialog = document.getElementById("profileDialog");
+    const itemDialog = document.getElementById("itemDialog");
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).close();
+    });
+
+    document.getElementById("editProfileBtn").onclick = () => {
+      const form = document.getElementById("profileForm");
+      form.name.value = state.profile.name;
+      form.bio.value = state.profile.bio;
+      form.phone.value = state.profile.phone;
+      profileDialog.showModal();
+    };
+
+    document.getElementById("profileForm").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      state.profile = { name: f.name.value.trim(), bio: f.bio.value.trim(), phone: f.phone.value.trim() };
+      saveState();
+      render();
+      profileDialog.close();
+    };
+
+    function openItemDialog(item = null) {
+      pendingUploadDataUrl = "";
+      const form = document.getElementById("itemForm");
+      form.reset();
+      document.getElementById("itemDialogTitle").textContent = item ? "Edit Design" : "Add Design";
+      form.id.value = item ? item.id : "";
+      form.title.value = item ? item.title : "";
+      form.category.value = item ? item.category : "Holiday";
+      form.notes.value = item ? item.notes : "";
+      form.imageUrl.value = item && item.image && !item.image.startsWith("data:") ? item.image : "";
+      if (item && item.image && item.image.startsWith("data:")) pendingUploadDataUrl = item.image;
+      itemDialog.showModal();
+    }
+
+    document.getElementById("addItemBtn").onclick = () => openItemDialog(null);
+
+    document.querySelector('#itemForm input[name="imageFile"]').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingUploadDataUrl = String(reader.result || ""); };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("itemForm").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const image = pendingUploadDataUrl || f.imageUrl.value.trim();
+      const existing = state.items.find((i) => i.id === f.id.value);
+      const record = {
+        id: existing ? existing.id : "item-" + Date.now(),
+        title: f.title.value.trim(),
+        category: f.category.value,
+        notes: f.notes.value.trim(),
+        image,
+        presetTag: existing ? existing.presetTag : f.category.value,
+        presetSub: existing ? existing.presetSub : ""
+      };
+      if (existing) {
+        state.items = state.items.map((i) => (i.id === existing.id ? record : i));
+      } else {
+        state.items.unshift(record);
+      }
+      saveState();
+      render();
+      itemDialog.close();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vintech-portfolio-backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").onclick = () => importFile.click();
+    importFile.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = {
+            profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+            items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : state.items
+          };
+          saveState();
+          render();
+        } catch {
+          alert("Could not read that JSON backup.");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+  </script>
+</body>
+</html>
